@@ -10,7 +10,7 @@ defmodule TymeslotWeb.Plugs.SecurityHeadersPlugTest do
 
   describe "security headers without embedding" do
     test "sets default security headers", %{conn: conn} do
-      conn = SecurityHeadersPlug.call(conn, [])
+      conn = SecurityHeadersPlug.call(%{conn | scheme: :https}, [])
 
       assert get_resp_header(conn, "x-frame-options") == ["DENY"]
       assert [csp] = get_resp_header(conn, "content-security-policy")
@@ -503,12 +503,31 @@ defmodule TymeslotWeb.Plugs.SecurityHeadersPlugTest do
     end
   end
 
+  # HSTS on plain HTTP would pin a browser to HTTPS on a host that serves none,
+  # locking it out of a self-hosted instance reached over HTTP.
+  describe "HSTS over plain HTTP" do
+    test "is omitted when the request reached the app over HTTP", %{conn: conn} do
+      conn = SecurityHeadersPlug.call(%{conn | scheme: :http}, [])
+
+      assert get_resp_header(conn, "strict-transport-security") == []
+    end
+
+    test "is sent when a proxy terminated TLS in front of the app", %{conn: conn} do
+      conn =
+        %{conn | scheme: :http}
+        |> put_req_header("x-forwarded-proto", "https")
+        |> SecurityHeadersPlug.call([])
+
+      assert get_resp_header(conn, "strict-transport-security") == ["max-age=31536000"]
+    end
+  end
+
   # Production-environment tests live in SecurityHeadersPlugProdTest: they mutate
   # the global `:tymeslot, :environment`, so they cannot run async alongside these.
 
   describe "security header combinations" do
     test "all security headers are present together", %{conn: conn} do
-      conn = SecurityHeadersPlug.call(conn, allow_embedding: false)
+      conn = SecurityHeadersPlug.call(%{conn | scheme: :https}, allow_embedding: false)
 
       # Verify all important security headers are present
       assert get_resp_header(conn, "content-security-policy") != []
