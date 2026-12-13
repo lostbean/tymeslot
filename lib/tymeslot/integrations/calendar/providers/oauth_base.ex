@@ -7,6 +7,7 @@ defmodule Tymeslot.Integrations.Calendar.Providers.OAuthBase do
   """
 
   alias Tymeslot.Infrastructure.Logging.LogFormat
+  alias Tymeslot.Integrations.Calendar.CalDAV.EventProcessor
   alias Tymeslot.Integrations.Calendar.CreatedEvent
   alias Tymeslot.Integrations.Shared.ProviderConfigHelper
   alias Tymeslot.Integrations.Shared.RetryAfterMessage
@@ -86,9 +87,18 @@ defmodule Tymeslot.Integrations.Calendar.Providers.OAuthBase do
   def handle_create(api_call_fn, conversion_fn)
       when is_function(api_call_fn, 0) and is_function(conversion_fn, 1) do
     handle_api_call(api_call_fn, fn raw ->
-      raw |> conversion_fn.() |> CreatedEvent.from_provider_event()
+      created = raw |> conversion_fn.() |> CreatedEvent.from_provider_event()
+      %{created | etag: created.etag || raw_etag(raw)}
     end)
   end
+
+  # Read off the raw response because no provider's `convert_event/1` keeps
+  # it; `SyncLink.ConflictLog` needs it to tell our writes from hand edits.
+  # Google says `etag`, Graph `@odata.etag`.
+  defp raw_etag(%{} = raw),
+    do: EventProcessor.clean_etag(raw["etag"] || raw["@odata.etag"] || Map.get(raw, :etag))
+
+  defp raw_etag(_raw), do: nil
 
   # A rate limit whose answer said how long to wait keeps the wait, as
   # `{:rate_limited, seconds}`, so `CalendarEventWorker` can snooze for it.

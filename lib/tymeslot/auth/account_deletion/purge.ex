@@ -16,6 +16,7 @@ defmodule Tymeslot.Auth.AccountDeletion.Purge do
   alias Tymeslot.FinancialRetention
   alias Tymeslot.Infrastructure.Logging.LogFormat
   alias Tymeslot.Integrations.Calendar
+  alias Tymeslot.Integrations.Calendar.SyncLink.Teardown
   alias Tymeslot.Jobs
   alias Tymeslot.Meetings
   alias Tymeslot.Profiles
@@ -232,11 +233,35 @@ defmodule Tymeslot.Auth.AccountDeletion.Purge do
           {:ok, UserSchema.t()}
           | {:error, :not_pending | :not_purgeable | :not_found | Ecto.Changeset.t() | term()}
   def erase_account(%UserSchema{} = user, opts \\ []) do
-    with :ok <- confirm_purgeable(user.id, Keyword.get(opts, :only_if_purgeable)) do
+    with :ok <- confirm_purgeable(user.id, Keyword.get(opts, :only_if_purgeable)),
+         :ok <- tear_down_calendar_mirrors(user.id) do
       ExternalCleanup.run(user)
       meeting_ids = Meetings.list_meeting_ids_for_organizer(user.id)
 
       delete_account(user, Keyword.put(opts, :meeting_ids, meeting_ids))
+    end
+  end
+
+  # Every calendar mirror placeholder the user's sync links wrote is withdrawn
+  # before anything else, while the grants `ExternalCleanup` revokes still
+  # work. Unlike that cleanup it is not best-effort: the mapping rows naming
+  # the placeholders are destroyed with the user, and a busy block left on a
+  # calendar afterwards is indistinguishable from one the organiser made. So a
+  # teardown that cannot finish stops the erasure and the deletion job
+  # retries, on the same principle as a refusing deletion hook.
+  defp tear_down_calendar_mirrors(user_id) do
+    case Teardown.tear_down_for_user(user_id) do
+      :ok ->
+        :ok
+
+      {:error, reason} = error ->
+        Logger.error(
+          "Account erasure stopped: calendar mirror placeholders could not be withdrawn",
+          user_id: user_id,
+          reason: LogFormat.reason(reason)
+        )
+
+        error
     end
   end
 

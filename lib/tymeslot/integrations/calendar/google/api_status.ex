@@ -2,8 +2,9 @@ defmodule Tymeslot.Integrations.Calendar.Google.ApiStatus do
   @moduledoc """
   The statuses Google Calendar answers differently from the shared response
   envelope (`Shared.ApiResponse`): a 403 carrying its classification in
-  `error.errors[].reason`, a 400 refusing an event's conference, and a 410
-  marking a sync token the caller must discard. `Google.CalendarAPI` hands
+  `error.errors[].reason`, a 400 refusing an event's conference, a 409 for an
+  id already taken (by a live event or a tombstone), and a 410 marking a sync
+  token the caller must discard. `Google.CalendarAPI` hands
   every response through `classify/1`.
 
   A 403 that is neither throttling nor an authorisation failure, such as a
@@ -36,6 +37,12 @@ defmodule Tymeslot.Integrations.Calendar.Google.ApiStatus do
     else
       _other -> :default
     end
+  end
+
+  # A 409 is named rather than left to `:refused` because a caller can act on
+  # it; see the `:already_exists` clause in `SyncLink.Engine`.
+  def classify({:ok, %Req.Response{status: 409}}) do
+    {:error, :already_exists, "The requested identifier already exists"}
   end
 
   def classify({:ok, %Req.Response{status: 410}}) do

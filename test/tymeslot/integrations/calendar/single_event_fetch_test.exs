@@ -29,14 +29,34 @@ defmodule Tymeslot.Integrations.Calendar.SingleEventFetchTest do
     end
 
     test "returns the event", %{integration: integration} do
-      expect(HTTPClientMock, :request, fn :get, url, _body, _headers, _opts ->
-        send(self(), {:url, url})
+      expect(HTTPClientMock, :request, fn :get, url, _body, headers, _opts ->
+        send(self(), {:request, url, headers})
         {:ok, %Req.Response{status: 200, body: Jason.encode!(%{"id" => "abc123def"})}}
       end)
 
-      assert {:ok, %{"id" => "abc123def"}} = GoogleAPI.get_event(integration, "work", "abc123def")
-      assert_received {:url, url}
-      assert String.contains?(url, "/calendars/work/events/abc123def")
+      assert {:ok, %{"id" => "abc123def"}} =
+               GoogleAPI.get_event(integration, "team@group.calendar.google.com", "abc123def")
+
+      assert_received {:request, url, headers}
+      assert String.contains?(url, "/calendars/team%40group.calendar.google.com/events/abc123def")
+
+      assert Enum.any?(headers, fn {k, v} ->
+               String.downcase(k) == "authorization" and v == "Bearer valid_token"
+             end)
+    end
+
+    # `6f8g2h_20260707T090000Z` is the shape of a Google instance id. The
+    # underscore puts it outside base32hex, so re-mapping it the way a
+    # Tymeslot UID is mapped would address another event.
+    test "sends the provider id verbatim rather than re-mapping it", %{
+      integration: integration
+    } do
+      expect(HTTPClientMock, :request, fn :get, url, _body, _headers, _opts ->
+        assert String.ends_with?(url, "/events/6f8g2h_20260707T090000Z")
+        {:ok, %Req.Response{status: 200, body: Jason.encode!(%{"id" => "6f8g2h"})}}
+      end)
+
+      assert {:ok, _event} = GoogleAPI.get_event(integration, "work", "6f8g2h_20260707T090000Z")
     end
 
     test "reports a missing event as not found", %{integration: integration} do

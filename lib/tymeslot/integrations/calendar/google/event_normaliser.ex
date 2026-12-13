@@ -8,6 +8,7 @@ defmodule Tymeslot.Integrations.Calendar.Google.EventNormaliser do
 
   require Logger
 
+  alias Tymeslot.Infrastructure.Logging.LogFormat
   alias Tymeslot.Integrations.Calendar.Attendee
   alias Tymeslot.Integrations.Calendar.CalendarEvent
   alias Tymeslot.Integrations.Calendar.EventColour
@@ -100,6 +101,7 @@ defmodule Tymeslot.Integrations.Calendar.Google.EventNormaliser do
         reminders: map_reminders(raw["reminders"]),
         colour: EventColour.from_google_color_id(raw["colorId"]),
         etag: raw["etag"],
+        provider_updated_at: parse_provider_updated_at(raw["updated"], raw["id"], context),
         recurrence_rule: RRule.from_lines(raw["recurrence"]),
         provider_metadata: Map.put(raw, "recurringEventId", raw["recurringEventId"]),
         created_by_tymeslot:
@@ -210,6 +212,39 @@ defmodule Tymeslot.Integrations.Calendar.Google.EventNormaliser do
   end
 
   defp parse_timing(_other), do: %{all_day: false, start_at: nil, end_at: nil}
+
+  # Google's own account of when it last wrote the event. The sync-link
+  # staleness checks read `nil` as "cannot tell" and stand down, so losing it
+  # fails silently. Shifted to UTC to compare with `:utc_datetime_usec`.
+  #
+  # Absent is ordinary and passes quietly. Present and unreadable means the
+  # format moved, and is logged, but never costs the event or its batch.
+  defp parse_provider_updated_at(nil, _event_id, _context), do: nil
+
+  defp parse_provider_updated_at(value, event_id, context) when is_binary(value) do
+    case DateTime.from_iso8601(value) do
+      {:ok, at, _offset} ->
+        DateTime.shift_zone!(at, "Etc/UTC")
+
+      {:error, reason} ->
+        log_unparseable_update(value, reason, event_id, context)
+        nil
+    end
+  end
+
+  defp parse_provider_updated_at(value, event_id, context) do
+    log_unparseable_update(value, :not_a_string, event_id, context)
+    nil
+  end
+
+  defp log_unparseable_update(value, reason, event_id, context) do
+    Logger.warning("Ignoring unparseable Google event `updated` timestamp",
+      value: LogFormat.reason(value),
+      reason: reason,
+      event_id: event_id,
+      calendar_integration_id: context.calendar_integration_id
+    )
+  end
 
   defp maybe_put_timezone(attrs, %{"start" => %{"timeZone" => tz}}) do
     case Timezones.sanitize(tz) do

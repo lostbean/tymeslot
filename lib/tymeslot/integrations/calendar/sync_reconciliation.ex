@@ -15,16 +15,22 @@ defmodule Tymeslot.Integrations.Calendar.SyncReconciliation do
 
   require Logger
 
+  alias Tymeslot.Clock
   alias Tymeslot.Infrastructure.Logging.LogFormat
   alias Tymeslot.Integrations.Calendar.CalendarEvent
   alias Tymeslot.Integrations.Calendar.CalendarIntegrationSchema
+  alias Tymeslot.Integrations.Calendar.CalendarSyncLinkQueries
+  alias Tymeslot.Integrations.Calendar.CalendarSyncMirrorQueries
   alias Tymeslot.Integrations.Calendar.ProviderCalendarEventQueries
   alias Tymeslot.Integrations.Calendar.SeriesRules
   alias Tymeslot.Integrations.Calendar.Sync
   alias Tymeslot.Integrations.Calendar.SyncBroadcast
+  alias Tymeslot.Integrations.Calendar.SyncLink.CacheQueries
+  alias Tymeslot.Integrations.Calendar.SyncLink.Eligibility
   alias Tymeslot.Integrations.Calendar.TimingChange
   alias Tymeslot.Meetings.ExternalCalendar
   alias Tymeslot.Profiles
+  alias Tymeslot.Workers.SyncLinkWriteBackWorker
 
   @typep integration_id :: integer()
   @typep signal :: :deleted | :modified
@@ -41,12 +47,14 @@ defmodule Tymeslot.Integrations.Calendar.SyncReconciliation do
 
   @doc """
   Side effects that must run after the cache upsert transaction commits:
-  invalidating the availability cache, the PubSub broadcast, and the
-  linked-meeting time-change reconciliation.
+  invalidating the availability cache, the PubSub broadcast, the
+  linked-meeting time-change reconciliation, and enqueueing cross-calendar
+  mirror write-backs.
 
   Safe to call outside any transaction. Idempotent — availability cache
-  invalidation, a PubSub re-broadcast, and time-change reconciliation are
-  all safe to repeat.
+  invalidation, a PubSub re-broadcast, time-change reconciliation and a
+  write-back enqueue (which collapses onto any pending job for the same
+  event) are all safe to repeat.
   """
   @spec post_commit_reconciliation(CalendarIntegrationSchema.t(), [CalendarEvent.t()]) :: :ok
   def post_commit_reconciliation(_integration, []), do: :ok
@@ -83,7 +91,48 @@ defmodule Tymeslot.Integrations.Calendar.SyncReconciliation do
       &maybe_reconcile_time_change(integration, &1, meetings_by_identifier, host_zone)
     )
 
+    enqueue_mirror_write_backs(integration, calendar_events)
     :ok
+  end
+
+  # Mirroring joins the pipeline only as an enqueue: a provider call here would
+  # put the target calendar's latency inside the source calendar's sync.
+  defp enqueue_mirror_write_backs(integration, calendar_events) do
+    case CalendarSyncLinkQueries.list_enabled_for_source(integration.id) do
+      [] ->
+        :ok
+
+      links ->
+        integration.id
+        |> filter_mirrorable(calendar_events, Enum.map(links, & &1.id))
+        |> Enum.each(fn event ->
+          Enum.each(links, &SyncLinkWriteBackWorker.enqueue(&1.id, event.uid, :upsert))
+        end)
+    end
+  end
+
+  @doc """
+  The events on this calendar worth a write-back job for `sync_link_ids`, the
+  enabled links out of it: not placeholders of our own, not ended, and within
+  the mirroring horizon unless already mirrored (`Eligibility.worth_enqueueing?/4`).
+
+  Both sets are fetched once per batch, not per event. The mirror set comes
+  from `CalendarSyncMirrorQueries.mirror_uids_for_sync/1`; see its doc.
+  """
+  @spec filter_mirrorable(integer(), [map()], [integer()]) :: [map()]
+  def filter_mirrorable(integration_id, calendar_events, sync_link_ids)
+      when is_integer(integration_id) and is_list(sync_link_ids) do
+    mirrors = CalendarSyncMirrorQueries.mirror_uids_for_sync(integration_id)
+
+    mapped =
+      CalendarSyncMirrorQueries.mapped_source_uids(
+        sync_link_ids,
+        Enum.map(calendar_events, & &1.uid)
+      )
+
+    now = Clock.utc_now()
+
+    Enum.filter(calendar_events, &Eligibility.worth_enqueueing?(&1, mirrors, mapped, now))
   end
 
   defp maybe_reconcile_time_change(
@@ -185,12 +234,47 @@ defmodule Tymeslot.Integrations.Calendar.SyncReconciliation do
       when is_list(refs) do
     refs = Enum.uniq_by(refs, &{Map.get(&1, :provider_event_id), Map.get(&1, :uid)})
 
+    # Read before the rows go: a cancelled occurrence or an Outlook removal
+    # arrives with no uid, and only the cached row can still name the
+    # placeholder it caused.
+    withdrawn_uids = withdrawn_uids(integration, refs)
+
     if Keyword.get(opts, :delete_cache, true) do
       delete_cached_events(integration.id, refs)
       SeriesRules.forget_orphans(integration.id)
     end
 
     reconcile_deleted_meetings(integration, refs)
+    enqueue_mirror_withdrawals(integration, withdrawn_uids)
+  end
+
+  # The deletion counterpart of `enqueue_mirror_write_backs/2`, also enqueue
+  # only. Every provider's deletion route funnels through
+  # `reconcile_deletions/3`, so this covers all of them.
+  defp withdrawn_uids(integration, refs) do
+    case CalendarSyncLinkQueries.list_enabled_for_source(integration.id) do
+      [] ->
+        {[], []}
+
+      links ->
+        ref_uids = refs |> Enum.map(&Map.get(&1, :uid)) |> Enum.filter(&is_binary/1)
+
+        provider_ids =
+          refs |> Enum.map(&Map.get(&1, :provider_event_id)) |> Enum.filter(&is_binary/1)
+
+        cached =
+          CacheQueries.uids_for_provider_event_ids(integration.id, provider_ids)
+
+        {links, Enum.uniq(ref_uids ++ cached)}
+    end
+  end
+
+  defp enqueue_mirror_withdrawals(_integration, {[], _uids}), do: :ok
+
+  defp enqueue_mirror_withdrawals(_integration, {links, uids}) do
+    Enum.each(uids, fn uid ->
+      Enum.each(links, &SyncLinkWriteBackWorker.enqueue(&1.id, uid, :delete))
+    end)
   end
 
   # Mirrors the per-ref precedence exactly: a ref carrying a uid is deleted by

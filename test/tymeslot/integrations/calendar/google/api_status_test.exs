@@ -82,4 +82,17 @@ defmodule Tymeslot.Integrations.Calendar.Google.ApiStatusTest do
     assert ApiStatus.classify(bad_request("Bad Request", ["Invalid attendee email."])) == :default
     assert ApiStatus.classify({:ok, %Req.Response{status: 400, body: "not json"}}) == :default
   end
+
+  # Google reserves a deleted event's id, so recreating a placeholder under its
+  # deterministic id draws a 409 permanently. The sync-link engine answers it
+  # by updating the event instead, which it can only do if the 409 is named.
+  test "a 409 is :already_exists" do
+    body =
+      Jason.encode!(%{
+        "error" => %{"code" => 409, "message" => "The requested identifier already exists."}
+      })
+
+    assert {:error, :already_exists, _message} =
+             ApiStatus.classify({:ok, %Req.Response{status: 409, body: body}})
+  end
 end

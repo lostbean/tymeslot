@@ -508,3 +508,407 @@ msgstr "Serwer odrzucił klucz API. Edytuj tę integrację i wpisz nowy klucz AP
 #, elixir-autogen, elixir-format
 msgid "Microsoft does not grant personal accounts the permission for shared calendars. Your calendar stays connected as before."
 msgstr "Microsoft nie przyznaje kontom osobistym uprawnienia do udostępnionych ci kalendarzy. Kalendarz pozostaje podłączony tak jak dotąd."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} change staged"
+msgid_plural "%{count} changes staged"
+msgstr[0] "%{count} zmiana oczekuje"
+msgstr[1] "%{count} zmiany oczekują"
+msgstr[2] "%{count} zmian oczekuje"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_conflict_summary.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} difference resolved automatically"
+msgid_plural "%{count} differences resolved automatically"
+msgstr[0] "%{count} różnica rozwiązana automatycznie"
+msgstr[1] "%{count} różnice rozwiązane automatycznie"
+msgstr[2] "%{count} różnic rozwiązanych automatycznie"
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} link"
+msgid_plural "%{count} links"
+msgstr[0] "%{count} powiązanie"
+msgstr[1] "%{count} powiązania"
+msgstr[2] "%{count} powiązań"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_accordion.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} mirroring"
+msgid_plural "%{count} mirroring"
+msgstr[0] "%{count} odzwierciedlane"
+msgstr[1] "%{count} odzwierciedlane"
+msgstr[2] "%{count} odzwierciedlanych"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_accordion.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} paused"
+msgid_plural "%{count} paused"
+msgstr[0] "%{count} wstrzymane"
+msgstr[1] "%{count} wstrzymane"
+msgstr[2] "%{count} wstrzymanych"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} resolved"
+msgid_plural "%{count} resolved"
+msgstr[0] "%{count} rozwiązany"
+msgstr[1] "%{count} rozwiązane"
+msgstr[2] "%{count} rozwiązanych"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_accordion.ex
+#, elixir-autogen, elixir-format
+msgid "%{mirroring} mirroring · %{paused} paused"
+msgstr "odzwierciedlane: %{mirroring} · wstrzymane: %{paused}"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_pairing_prompt.ex
+#, elixir-autogen, elixir-format
+msgid "%{names} needs reconnecting before it can mirror. Reconnect it under Calendars."
+msgid_plural "%{names} need reconnecting before they can mirror. Reconnect them under Calendars."
+msgstr[0] "%{names} wymaga ponownego połączenia, zanim będzie mógł odzwierciedlać. Połącz go ponownie w sekcji Kalendarze."
+msgstr[1] "%{names} wymagają ponownego połączenia, zanim będą mogły odzwierciedlać. Połącz je ponownie w sekcji Kalendarze."
+msgstr[2] "%{names} wymagają ponownego połączenia, zanim będą mogły odzwierciedlać. Połącz je ponownie w sekcji Kalendarze."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "%{target} is read-only and cannot receive mirrored events."
+msgstr "%{target} jest tylko do odczytu i nie może przyjmować odzwierciedlonych wydarzeń."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "A calendar cannot mirror onto itself."
+msgstr "Kalendarza nie można odzwierciedlić w nim samym."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Busy"
+msgstr "Zajęty"
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "Busy only"
+msgstr "Tylko zajętość"
+
+#: lib/tymeslot_web/live/dashboard/integrations_hub_component.ex
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "Calendar sync"
+msgstr "Synchronizacja kalendarzy"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_pairing_prompt.ex
+#, elixir-autogen, elixir-format
+msgid "Connect a second calendar before setting up mirroring."
+msgstr "Połącz drugi kalendarz, zanim skonfigurujesz odzwierciedlanie."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Default calendar"
+msgstr "Kalendarz domyślny"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Discard"
+msgstr "Odrzuć"
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "Full details"
+msgstr "Pełne szczegóły"
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "Generic label"
+msgstr "Ogólna etykieta"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "Links"
+msgstr "Powiązania"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Live"
+msgstr "Aktywne"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_conflict_summary.ex
+#, elixir-autogen, elixir-format
+msgid "Mark all as seen"
+msgstr "Oznacz wszystkie jako przejrzane"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Mark as seen"
+msgstr "Oznacz jako przejrzane"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_accordion.ex
+#, elixir-autogen, elixir-format
+msgid "Mirror"
+msgstr "Odzwierciedlaj"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_accordion.ex
+#, elixir-autogen, elixir-format
+msgid "Mirror %{source} onto %{target}"
+msgstr "Odzwierciedlaj %{source} w %{target}"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Mirror %{source} onto %{target}."
+msgstr "Odzwierciedlaj %{source} w %{target}."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Mirror from"
+msgstr "Odzwierciedlaj z"
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "Mirror one calendar's events onto another as busy placeholders, so tools booking against the second calendar see the time as taken."
+msgstr "Odzwierciedlaj wydarzenia jednego kalendarza w innym jako blokady zajętości, aby narzędzia rezerwujące w drugim kalendarzu widziały ten czas jako zajęty."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Mirroring"
+msgstr "Odzwierciedlanie"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Mirroring %{source} onto %{target}. Click to pause."
+msgstr "Odzwierciedlanie %{source} w %{target}. Kliknij, aby wstrzymać."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_accordion.ex
+#, elixir-autogen, elixir-format
+msgid "None"
+msgstr "Brak"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Not linked"
+msgstr "Niepowiązane"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was changed on the target calendar."
+msgstr "W kalendarzu docelowym nic nie zostało zmienione."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_accordion.ex
+#, elixir-autogen, elixir-format
+msgid "Off"
+msgstr "Wyłączone"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "One occurrence of this repeating event was moved. The busy block still sits at its original time, and no busy block covers its new time — so that slot can be double-booked."
+msgstr "Jedno wystąpienie tego cyklicznego wydarzenia zostało przeniesione. Blokada zajętości nadal stoi w pierwotnym czasie, a nowego czasu nie obejmuje żadna blokada — ten termin może więc zostać zarezerwowany dwukrotnie."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Open a calendar to choose where its events are mirrored."
+msgstr "Otwórz kalendarz, aby wybrać, gdzie mają być odzwierciedlane jego wydarzenia."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_accordion.ex
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Paused"
+msgstr "Wstrzymane"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Paused. Click to remove the link from %{source} to %{target}."
+msgstr "Wstrzymane. Kliknij, aby usunąć powiązanie z %{source} do %{target}."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Placeholder title"
+msgstr "Tytuł symbolu zastępczego"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_accordion.ex
+#, elixir-autogen, elixir-format
+msgid "Read-only — this calendar can send, but cannot receive."
+msgstr "Tylko do odczytu — ten kalendarz może wysyłać, ale nie może odbierać."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Read-only, cannot receive"
+msgstr "Tylko do odczytu, nie może odbierać"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Refresh"
+msgstr "Odśwież"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Remove link"
+msgstr "Usuń powiązanie"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Remove this link? The placeholders it wrote are withdrawn from %{target}, and that cannot be undone."
+msgstr "Usunąć to powiązanie? Utworzone przez nie symbole zastępcze zostaną wycofane z %{target} i nie można tego cofnąć."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Resume"
+msgstr "Wznów"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Save changes"
+msgstr "Zapisz zmiany"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "Save grid"
+msgstr "Zapisz siatkę"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Show as"
+msgstr "Pokaż jako"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Shown as \"%{label}\""
+msgstr "Wyświetlane jako \"%{label}\""
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Shown as busy"
+msgstr "Wyświetlane jako zajęte"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Shown as busy, until a placeholder title is set"
+msgstr "Wyświetlane jako zajęte, dopóki nie zostanie ustawiony tytuł symbolu zastępczego"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Shown as busy, with no detail"
+msgstr "Wyświetlane jako zajęte, bez szczegółów"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Shown with the original title"
+msgstr "Wyświetlane z oryginalnym tytułem"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "Target calendar"
+msgstr "Kalendarz docelowy"
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "That calendar could not be linked."
+msgstr "Nie udało się powiązać tego kalendarza."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "The busy block could not be written to the target calendar."
+msgstr "Nie udało się zapisać blokady zajętości w kalendarzu docelowym."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "The busy block was edited on the target calendar."
+msgstr "Blokada zajętości została zmieniona w kalendarzu docelowym."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "The busy block was removed."
+msgstr "Blokada zajętości została usunięta."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_matrix.ex
+#, elixir-autogen, elixir-format
+msgid "The calendar in each row sends its events to the calendar in each column. Click a cell to mirror, click again to pause, and once more to remove the link."
+msgstr "Kalendarz w każdym wierszu wysyła swoje wydarzenia do kalendarza w każdej kolumnie. Kliknij komórkę, aby odzwierciedlać, kliknij ponownie, aby wstrzymać, i jeszcze raz, aby usunąć powiązanie."
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "The chosen calendar"
+msgstr "Wybrany kalendarz"
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "The colour"
+msgstr "Kolor"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "The difference was resolved automatically."
+msgstr "Różnica została rozwiązana automatycznie."
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "The label"
+msgstr "Etykieta"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "The original event and its busy block both changed."
+msgstr "Zmieniło się zarówno pierwotne wydarzenie, jak i jego blokada zajętości."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "The original event was deleted while the placeholder was edited."
+msgstr "Pierwotne wydarzenie zostało usunięte, gdy symbol zastępczy był edytowany."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "The original event was kept."
+msgstr "Pierwotne wydarzenie zostało zachowane."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "The repeating busy block did not reflect cancelled occurrences at the time."
+msgstr "Cykliczna blokada zajętości nie uwzględniała wtedy odwołanych wystąpień."
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "The source calendar"
+msgstr "Kalendarz źródłowy"
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "The target calendar"
+msgstr "Kalendarz docelowy"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "The two calendars differed."
+msgstr "Oba kalendarze się różniły."
+
+#: lib/tymeslot_web/live/dashboard/sync_links_settings_component.ex
+#, elixir-autogen, elixir-format
+msgid "This link"
+msgstr "To powiązanie"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "This provider always writes to its primary calendar."
+msgstr "Ten dostawca zawsze zapisuje w swoim kalendarzu głównym."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "This repeating event is not being mirrored: one of the two calendars on this link cannot handle a repeating event. None of its occurrences is blocked on the target calendar, so those times can be booked over."
+msgstr "To cykliczne wydarzenie nie jest odzwierciedlane: jeden z dwóch kalendarzy w tym powiązaniu nie obsługuje wydarzeń cyklicznych. Żadne z jego wystąpień nie jest zablokowane w kalendarzu docelowym, więc te terminy można zarezerwować."
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_conflict_summary.ex
+#, elixir-autogen, elixir-format
+msgid "across %{count} link"
+msgid_plural "across %{count} links"
+msgstr[0] "w %{count} powiązaniu"
+msgstr[1] "w %{count} powiązaniach"
+msgstr[2] "w %{count} powiązaniach"
+
+#: lib/tymeslot_web/components/dashboard/integrations/calendar/sync_link_card.ex
+#, elixir-autogen, elixir-format
+msgid "mirrors onto"
+msgstr "odzwierciedla w"

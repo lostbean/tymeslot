@@ -491,5 +491,11 @@ defmodule Tymeslot.Infrastructure.CacheStore do
   # `{:error, _}` result so a transient failure is retried on the very next
   # call instead of being replayed for the rest of the TTL.
   defp cacheable?({:error, _reason}, opts), do: Keyword.get(opts, :cache_errors, true)
+
+  # The three-element form is what the calendar provider APIs answer with
+  # (`{:error, :rate_limited, "..."}`); without this clause it would fall
+  # through to the catch-all and be cached despite `cache_errors: false`.
+  defp cacheable?({:error, _reason, _message}, opts), do: Keyword.get(opts, :cache_errors, true)
+
   defp cacheable?(_value, _opts), do: true
 end

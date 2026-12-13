@@ -158,7 +158,16 @@ defmodule Tymeslot.Integrations.Calendar.ICalParser do
         floating: floating?(dtstart),
         # The event's VALARMs, as written: each alarm's ACTION and TRIGGER,
         # which the normaliser maps to the reminders it can represent.
-        valarm: extract_alarms(subcomponents)
+        valarm: extract_alarms(subcomponents),
+        # RFC 5545 §3.8.7.3: the server's record of when it last changed the
+        # VEVENT, and the only thing a CalDAV collection offers in place of
+        # Google's `updated`. Without it the sync-link staleness checks have
+        # nothing to compare and stand down for the whole provider family.
+        last_modified:
+          parse_datetime_property(
+            extract_datetime_property(lines, "LAST-MODIFIED"),
+            vtimezones
+          )
       })
     else
       Logger.debug("Skipping event with missing required fields",

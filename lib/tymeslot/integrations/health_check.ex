@@ -40,6 +40,7 @@ defmodule Tymeslot.Integrations.HealthCheck do
 
   require Logger
 
+  alias Tymeslot.Clock
   alias Tymeslot.Infrastructure.Logging.LogFormat
   alias Tymeslot.Integrations.HealthCheck.IntegrationHealthStateQueries
   alias Tymeslot.Integrations.Shared.IntegrationTypes
@@ -244,6 +245,39 @@ defmodule Tymeslot.Integrations.HealthCheck do
 
     transition = Monitor.detect_transition(old_health_state, new_health_state)
     ResponseHandler.handle_transition(type, integration, transition, new_health_state)
+
+    :ok
+  end
+
+  @doc """
+  Records that an integration has failed a write outright: every retry
+  exhausted, not a single attempt that may yet succeed.
+
+  The scheduled probe is a *read*, and an integration can pass it while
+  refusing every write; see `Tymeslot.Workers.SyncLinkWriteBackWorker`.
+
+  Marked `:unhealthy` directly, not counted towards the threshold: the caller
+  already exhausted a retry ladder. `consecutive_hard_failures` is left alone,
+  so this cannot trip the auto-pause sweep; a write failure warns, it does not
+  disconnect. `became_unhealthy_at` is set only on the transition, so repeated
+  failures do not push the notification clock forward.
+  """
+  @spec mark_write_failure(integration_type(), integer(), integer()) :: :ok
+  def mark_write_failure(type, integration_id, user_id) do
+    already_unhealthy? =
+      match?(
+        {:ok, %{status: :unhealthy}},
+        IntegrationHealthStateQueries.get_or_init(type, integration_id, user_id)
+      )
+
+    fields = [status: :unhealthy, successes: 0, last_error_class: :hard]
+
+    fields =
+      if already_unhealthy?,
+        do: fields,
+        else: Keyword.put(fields, :became_unhealthy_at, Clock.utc_now())
+
+    IntegrationHealthStateQueries.update_fields(type, integration_id, fields)
 
     :ok
   end

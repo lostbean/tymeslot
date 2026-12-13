@@ -10,7 +10,9 @@ defmodule Tymeslot.Integrations.Calendar.CalDAV.Discovery do
   ## Discovery Strategy
 
   1. Attempts the provider-specific guessed path (e.g., `/calendars/{user}/`).
-  2. On `:not_found`, `:forbidden`, `:method_not_allowed`, `:server_error` or
+     Only a 207 Multi-Status counts as proof the credentials were accepted;
+     any other success falls through to the chain below.
+  2. On a non-multistatus success, `:not_found`, `:forbidden`, `:method_not_allowed`, `:server_error` or
      `:service_unavailable`,
      follows the full RFC 4791 chain:
      - PROPFIND the supplied base URL, then the origin root, until one answers
@@ -118,8 +120,26 @@ defmodule Tymeslot.Integrations.Calendar.CalDAV.Discovery do
                depth: "0",
                max_attempts: 1
              ) do
-          {:ok, %Req.Response{}} ->
+          # Only a 207 Multi-Status proves the credentials were accepted: any
+          # other 2xx to a PROPFIND came from something that never evaluated
+          # them, such as a proxy or captive portal answering with a login page.
+          {:ok, %Req.Response{status: 207}} ->
             :ok
+
+          # Not proof either way: the guessed path may simply be wrong, so the
+          # full chain decides, exactly as it does for a wrong-URL error.
+          {:ok, %Req.Response{status: status}} ->
+            Logger.debug(
+              "CalDAV discovery path answered a non-multistatus success; " <>
+                "verifying via full RFC 4791 discovery",
+              status: status,
+              base_url: client.base_url
+            )
+
+            case discover_via_rfc4791(client) do
+              {:ok, _calendars} -> :ok
+              {:error, _reason} = error -> error
+            end
 
           {:error, reason} when reason in @wrong_url_errors ->
             Logger.debug(

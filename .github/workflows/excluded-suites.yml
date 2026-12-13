@@ -85,14 +85,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: mix test --only oauth_integration
       # Only the hermetic half of `:calendar_integration` runs here, hence the
-      # explicit path. The other module tagged with it,
-      # test/tymeslot/integrations/calendar/baikal_integration_test.exs, drives
-      # a live Baikal CalDAV server on localhost:8800 and expects it to already
-      # hold a `testuser` account and a calendar named "Test Calendar". A plain
-      # `ckulka/baikal:latest` service container has neither — they come from
-      # the web installer — so there is no image to point this at. Until one
-      # exists, running that module here would fail every night for a reason
-      # nobody can act on. Widen this step the moment a seeded image lands.
+      # explicit path. The other two modules with the tag drive a live CalDAV
+      # server on localhost:8800 (baikal_integration_test.exs and
+      # caldav_live_integration_test.exs, the latter served by
+      # docker/caldav-test/). Baikal needs a server seeded through its web
+      # installer, and the Radicale recipe is proven locally but not yet as a
+      # CI service container, so neither runs here.
       - name: calendar_integration
         if: ${{ !cancelled() }}
         run: mix test --only calendar_integration test/tymeslot_web/integration/outlook_calendar_integration_test.exs

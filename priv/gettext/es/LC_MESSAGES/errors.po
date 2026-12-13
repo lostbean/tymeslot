@@ -507,6 +507,7 @@ msgid "is already taken"
 msgstr "ya está en uso"
 
 #: lib/tymeslot/integrations/calendar/calendar_appearance_schema.ex
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
 #, elixir-autogen, elixir-format
 msgid "is not a palette colour"
 msgstr "no es un color de la paleta"
@@ -1058,3 +1059,23 @@ msgid "That is more people than your account can invite at once: up to %{count} 
 msgid_plural "That is more people than your account can invite at once: up to %{count} people. Invite fewer people."
 msgstr[0] "Son más personas de las que tu cuenta puede invitar a la vez: hasta %{count} persona. Invita a menos personas."
 msgstr[1] "Son más personas de las que tu cuenta puede invitar a la vez: hasta %{count} personas. Invita a menos personas."
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "cannot mirror a calendar onto itself"
+msgstr "no puede reflejar un calendario en sí mismo"
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "has already been linked"
+msgstr "ya está vinculado"
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "is a read-only subscription and cannot receive mirrored events"
+msgstr "es una suscripción de solo lectura y no puede recibir eventos reflejados"
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "is needed to title the placeholder"
+msgstr "es necesario para titular el marcador"

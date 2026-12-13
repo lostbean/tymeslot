@@ -163,6 +163,7 @@ defmodule Tymeslot.Integrations.Calendar.ICalNormaliser do
         recurrence_id: raw[:recurrence_id],
         recurrence_id_range: raw[:recurrence_id_range],
         etag: raw[:etag],
+        provider_updated_at: provider_updated_at(raw[:last_modified]),
         colour: EventColour.nearest_key(raw[:colour]),
         provider_metadata:
           Map.drop(raw, [:raw_ical, :href, :duration_defaulted | Expansion.marker_keys()]),
@@ -441,4 +442,12 @@ defmodule Tymeslot.Integrations.Calendar.ICalNormaliser do
   end
 
   defp alarm_method(_no_action), do: :popup
+
+  # LAST-MODIFIED is a UTC DATE-TIME, and a DateTime is all
+  # `provider_updated_at` can hold. The parser falls back to a `Date` for a bare
+  # `YYYYMMDD`, meaningless as a modification instant and rejected by the
+  # `:utc_datetime_usec` column, so anything else records no baseline: `nil`
+  # reads as "cannot tell", which every consumer handles by standing down.
+  defp provider_updated_at(%DateTime{} = last_modified), do: last_modified
+  defp provider_updated_at(_absent_or_unusable), do: nil
 end

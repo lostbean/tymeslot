@@ -89,6 +89,117 @@ defmodule Tymeslot.Integrations.Calendar.DisplayHelpers do
   end
 
   @doc """
+  Names an integration in a way that survives a second account of the same
+  provider.
+
+  The `name` column cannot do this alone: the OAuth helpers and the CalDAV
+  wizard store a constant name, so two Google accounts read identically.
+  Composing at display time, rather than writing a better `name` at connect
+  time, avoids guessing whether a stored name was typed by a person, and keeps
+  `name` meaning "what the organiser calls this".
+
+  The qualifier differs by provider family:
+
+  - OAuth (Google, Outlook) has `provider_account_email`, which is the account.
+  - The CalDAV family has `provider_account_id` as `base_url||username`. Only
+    the username is shown: the host is already implied by the provider's own
+    name, and the pair is long enough to crowd out the name in a dropdown.
+  - An ICS subscription's `provider_account_id` is a SHA-256 digest of the feed
+    URL — unique but unreadable — so its origin serves instead. Two feeds from
+    one host stay indistinguishable, which is why that form asks for a name.
+
+  A qualifier already present in the name is not repeated, so an organiser who
+  renamed a calendar to its own account address does not read it twice.
+  """
+  @spec integration_label(map()) :: String.t()
+  def integration_label(integration) do
+    name = integration_name(integration)
+
+    case integration_qualifier(integration) do
+      nil -> name
+      qualifier -> "#{name} — #{qualifier}"
+    end
+  end
+
+  @doc """
+  The calendar's own name, without the account qualifier.
+
+  Public because the link grid stacks name and qualifier on separate lines.
+  """
+  @spec integration_name(map()) :: String.t()
+  def integration_name(%{name: name}) when is_binary(name) do
+    case String.trim(name) do
+      "" -> fallback_name()
+      trimmed -> trimmed
+    end
+  end
+
+  def integration_name(_integration), do: fallback_name()
+
+  @doc """
+  The account the calendar belongs to, or `nil` where none can be shown.
+
+  `nil` when no column carries an account, and when the name already contains
+  it, matching what `integration_label/1` omits.
+  """
+  @spec integration_qualifier(map()) :: String.t() | nil
+  def integration_qualifier(integration) do
+    case qualifier(integration) do
+      nil ->
+        nil
+
+      qualifier ->
+        if repeats?(integration_name(integration), qualifier), do: nil, else: qualifier
+    end
+  end
+
+  defp fallback_name, do: dgettext("dashboard_common", "Calendar")
+
+  # Whole words, not a substring: "al" inside "Personal" is not a repetition.
+  defp repeats?(name, qualifier) do
+    qualifier = String.downcase(qualifier)
+
+    name
+    |> String.downcase()
+    |> String.split(~r/[^\w.@+-]+/u, trim: true)
+    |> Enum.member?(qualifier)
+  end
+
+  defp qualifier(%{provider_account_email: email}) when is_binary(email) and email != "",
+    do: email
+
+  defp qualifier(integration) do
+    if ProviderConfig.subscription?(Map.get(integration, :provider)) do
+      host_only(Map.get(integration, :base_url))
+    else
+      caldav_username(Map.get(integration, :provider_account_id))
+    end
+  end
+
+  # `base_url` already holds only the feed's origin for a subscription; the
+  # scheme is noise in a picker, so only the host survives.
+  defp host_only(url) when is_binary(url) do
+    case URI.parse(url) do
+      %URI{host: host} when is_binary(host) and host != "" -> host
+      _no_host -> nil
+    end
+  end
+
+  defp host_only(_url), do: nil
+
+  # `nil` for anything without the `||` separator: an OAuth `provider_account_id`
+  # is an opaque subject identifier and an ICS one is a digest, and showing
+  # either would be worse than showing nothing.
+  defp caldav_username(account_id) when is_binary(account_id) do
+    case String.split(account_id, "||", parts: 2) do
+      [_base_url, username] when username != "" -> username
+      _no_separator -> nil
+    end
+  end
+
+  defp caldav_username(_account_id), do: nil
+
+  @doc """
   Helper to extract a friendly display name from a calendar.
   Handles the case where Radicale calendars may have UUIDs as names. A
   calendar that belongs to someone else carries its owner, since shared

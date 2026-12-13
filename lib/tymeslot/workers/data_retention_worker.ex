@@ -38,6 +38,8 @@ defmodule Tymeslot.Workers.DataRetentionWorker do
   18. The record of which addresses each account was charged to email about
       each calendar event, 395 days after it was made (see
       `Tymeslot.Security.SendingBudget.prune_records/1`)
+  19. Calendar sync conflict records (90 days retention): an append-only
+      log pruned on age, the shape every entry here already has
 
   Ensures the database doesn't grow indefinitely by removing
   old records based on configured retention periods.
@@ -56,6 +58,7 @@ defmodule Tymeslot.Workers.DataRetentionWorker do
   alias Tymeslot.Clock
   alias Tymeslot.FinancialRetention
   alias Tymeslot.Infrastructure.Logging.LogFormat
+  alias Tymeslot.Integrations.Calendar.CalendarSyncConflictQueries
   alias Tymeslot.Integrations.HealthCheck.AvailabilityRefusalQueries
   alias Tymeslot.Integrations.Shared.OAuth.PendingFlow
   alias Tymeslot.InviteeData
@@ -112,6 +115,16 @@ defmodule Tymeslot.Workers.DataRetentionWorker do
       config_key: :analytics_event_days,
       default_days: 90,
       prune: {Analytics, :prune_events}
+    },
+    # Long enough to outlive the question it answers: an organiser notices a
+    # busy block that reverted or vanished days or weeks after the sync that
+    # did it, and a shorter window deletes the explanation first.
+    %{
+      name: "calendar sync conflict",
+      args_key: "sync_conflict_retention_days",
+      config_key: :sync_conflict_days,
+      default_days: 90,
+      prune: {CalendarSyncConflictQueries, :prune_older_than}
     },
     %{
       name: "availability refusal",

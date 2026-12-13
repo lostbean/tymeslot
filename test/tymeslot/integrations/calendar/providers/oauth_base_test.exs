@@ -2,7 +2,11 @@ defmodule Tymeslot.Integrations.Calendar.Providers.OAuthBaseTest do
   use Tymeslot.DataCase, async: true
   @moduletag :integrations
 
+  alias Tymeslot.Integrations.Calendar.CalDAV.EventProcessor
+  alias Tymeslot.Integrations.Calendar.Google.Provider, as: GoogleProvider
+  alias Tymeslot.Integrations.Calendar.Outlook.Provider, as: OutlookProvider
   alias Tymeslot.Integrations.Calendar.Providers.OAuthBase
+  alias Tymeslot.SyncLinkTestHelpers
 
   describe "validate_config/2" do
     test "validates required fields" do
@@ -65,6 +69,44 @@ defmodule Tymeslot.Integrations.Calendar.Providers.OAuthBaseTest do
                OAuthBase.handle_api_call(fn ->
                  {:error, :unauthorized, "Token expired or invalid"}
                end)
+    end
+  end
+
+  describe "handle_create/2" do
+    # Google's `convert_event/1` keeps no etag, but its raw create response
+    # carries one, and the sync-link engine needs it as the baseline it later
+    # compares the target's cached etag against. Without the fallback every
+    # Google placeholder was written with no baseline.
+    test "keeps the raw response's etag when the conversion drops it" do
+      raw = %{
+        "id" => "evt1",
+        "iCalUID" => "evt1@google.com",
+        "etag" => "\"3574094576353854\"",
+        "summary" => "Busy",
+        "start" => %{"dateTime" => "2027-01-05T09:00:00Z"},
+        "end" => %{"dateTime" => "2027-01-05T10:00:00Z"}
+      }
+
+      assert {:ok, created} =
+               OAuthBase.handle_create(fn -> {:ok, raw} end, &GoogleProvider.convert_event/1)
+
+      assert created.provider_event_id == "evt1"
+      assert created.etag == "3574094576353854"
+    end
+
+    # Outlook's API module narrows Graph's body before it gets here, carrying
+    # `@odata.etag` across as an atom `:etag` (`outlook_calendar_api.ex`), so
+    # that is the shape this is handed — not the raw Graph key.
+    test "reads the etag Outlook's API module carries as an atom key" do
+      narrowed = SyncLinkTestHelpers.outlook_write_response()
+
+      assert {:ok, created} =
+               OAuthBase.handle_create(
+                 fn -> {:ok, narrowed} end,
+                 &OutlookProvider.convert_event/1
+               )
+
+      assert created.etag == EventProcessor.clean_etag(narrowed.etag)
     end
   end
 end

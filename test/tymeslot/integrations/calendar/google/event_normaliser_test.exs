@@ -402,4 +402,56 @@ defmodule Tymeslot.Integrations.Calendar.Google.EventNormaliserTest do
       "end" => %{"dateTime" => "2026-05-04T11:00:00+02:00"}
     }
   end
+
+  # Google reports its own last-write time as `updated`, an RFC3339 instant with
+  # milliseconds. It is what every staleness comparison downstream is written
+  # against — `SyncLinkReconcileWorker.stale?/2`, `ConflictLog`'s
+  # `compared_by => "provider_updated_at"` path — and none of them can fire
+  # while the normaliser drops the field.
+  describe "normalise_events/2 provider_updated_at" do
+    defp updatable(attrs) do
+      Map.merge(
+        %{
+          "iCalUID" => "updated@google.com",
+          "id" => "updated-1",
+          "summary" => "Review",
+          "start" => %{"dateTime" => "2026-08-17T09:00:00Z"},
+          "end" => %{"dateTime" => "2026-08-17T09:30:00Z"}
+        },
+        attrs
+      )
+    end
+
+    test "maps Google's `updated` onto provider_updated_at" do
+      raw = [updatable(%{"updated" => "2026-08-17T14:32:11.123Z"})]
+
+      assert {:ok, [event]} = EventNormaliser.normalise_events(raw, @context)
+      assert event.provider_updated_at == ~U[2026-08-17 14:32:11.123Z]
+    end
+
+    test "shifts an offset-bearing value to UTC" do
+      raw = [updatable(%{"updated" => "2026-08-17T16:32:11.000+02:00"})]
+
+      assert {:ok, [event]} = EventNormaliser.normalise_events(raw, @context)
+      assert event.provider_updated_at == ~U[2026-08-17 14:32:11.000Z]
+      assert event.provider_updated_at.time_zone == "Etc/UTC"
+    end
+
+    test "leaves an absent value nil" do
+      assert {:ok, [event]} = EventNormaliser.normalise_events([updatable(%{})], @context)
+      assert event.provider_updated_at == nil
+    end
+
+    # A marker that could not be read is never worth the event it rode in on,
+    # let alone the batch around it.
+    test "leaves a malformed value nil without dropping the event" do
+      for bad <- ["not-a-timestamp", "2026-13-45T00:00:00Z", 1_234_567_890, %{"dateTime" => "x"}] do
+        raw = [updatable(%{"updated" => bad})]
+
+        assert {:ok, [event]} = EventNormaliser.normalise_events(raw, @context)
+        assert event.provider_updated_at == nil, "expected nil for #{inspect(bad)}"
+        assert event.start_at == ~U[2026-08-17 09:00:00Z]
+      end
+    end
+  end
 end

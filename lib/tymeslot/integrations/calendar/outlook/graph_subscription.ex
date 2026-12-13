@@ -50,6 +50,9 @@ defmodule Tymeslot.Integrations.Calendar.Outlook.GraphSubscription do
   so subsequent sweeps can fetch incremental changes.
 
   Works on every deployment — no webhook URL required.
+
+  Bypasses `Sync.post_commit_reconciliation/2`, so enqueues no mirror
+  write-backs; see `Tymeslot.Workers.SyncLinkReconcileWorker`.
   """
   @spec bootstrap_sync(CalendarIntegrationSchema.t()) ::
           {:ok, CalendarIntegrationSchema.t()}

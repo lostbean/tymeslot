@@ -523,4 +523,27 @@ defmodule Tymeslot.Integrations.Calendar.CalendarIntegrationQueries do
     |> CalendarIntegrationSchema.bookkeeping_changeset(attrs)
     |> Repo.update()
   end
+
+  @doc """
+  This integration's provider, if it belongs to this user.
+
+  The ownership check and the provider read in one query, without the
+  credential decryption `get_for_user/2` does.
+  """
+  @spec provider_for_owner(integer() | any(), integer() | any()) ::
+          {:ok, String.t()} | {:error, :not_found}
+  def provider_for_owner(id, user_id) when is_integer(id) and is_integer(user_id) do
+    provider =
+      CalendarIntegrationSchema
+      |> where([c], c.id == ^id and c.user_id == ^user_id)
+      |> select([c], c.provider)
+      |> Repo.one()
+
+    case provider do
+      nil -> {:error, :not_found}
+      provider -> {:ok, provider}
+    end
+  end
+
+  def provider_for_owner(_id, _user_id), do: {:error, :not_found}
 end

@@ -28,6 +28,7 @@ defmodule Tymeslot.CalendarGrid do
   alias Tymeslot.Integrations.Calendar.CalendarEvent
   alias Tymeslot.Integrations.Calendar.CalendarIntegrationSchema
   alias Tymeslot.Integrations.Calendar.CalendarPreferencesSchema
+  alias Tymeslot.Integrations.Calendar.CalendarSyncMirrorQueries
   alias Tymeslot.Integrations.Calendar.EventColour
   alias Tymeslot.Integrations.Calendar.EventRole
   alias Tymeslot.Integrations.Calendar.Management
@@ -56,12 +57,17 @@ defmodule Tymeslot.CalendarGrid do
   sync; its later occurrences in the range are previewed from that row
   (`Tymeslot.Integrations.Calendar.SeriesPreview`), each saying so in
   `preview_of`.
+
+  Busy-block placeholders written by sync links are left out: see `mirror?/2`.
   """
   @spec list_events_for_range([integer()], DateTime.t(), DateTime.t(), keyword()) ::
           [ProviderCalendarEventSchema.t()]
   def list_events_for_range(integration_ids, start_dt, end_dt, opts \\ []) do
+    mirror_uids = CalendarSyncMirrorQueries.mirror_uids_for_integrations(integration_ids)
+
     integration_ids
     |> ProviderCalendarEventQueries.list_for_range(start_dt, end_dt, opts)
+    |> Enum.reject(&mirror?(&1, mirror_uids))
     |> SeriesPreview.add(integration_ids, {start_dt, end_dt}, except_role: EventRole.busy_only())
     |> maybe_take(Keyword.get(opts, :limit))
     |> Enum.filter(&placeable?/1)
@@ -78,6 +84,15 @@ defmodule Tymeslot.CalendarGrid do
   @doc "Whether `event` is a previewed occurrence. See `Tymeslot.Integrations.Calendar.SeriesPreview`."
   @spec preview?(map()) :: boolean()
   defdelegate preview?(event), to: SeriesPreview
+
+  # A busy-block placeholder a sync link wrote is never shown: it exists for
+  # tools reading the target calendar, and drawing it would double every
+  # mirrored event beside its source, on the calendar and in the agenda alike.
+  # Keyed on `{integration_id, uid}` from the mirrors table, never on
+  # `created_by_tymeslot`, which is equally true of a booking Tymeslot synced
+  # and would hide the organiser's own appointments.
+  defp mirror?(row, mirror_uids),
+    do: MapSet.member?(mirror_uids, {row.calendar_integration_id, row.uid})
 
   # Previewed occurrences join the rows after the read's own limit, so the
   # limit is applied again, keeping the earliest as the read does.

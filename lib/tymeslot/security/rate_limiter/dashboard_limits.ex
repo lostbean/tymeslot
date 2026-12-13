@@ -110,6 +110,16 @@ defmodule Tymeslot.Security.RateLimiter.DashboardLimits do
       window_ms: 30 * @minute,
       operation: "integration appearance"
     ],
+    # Configuring sync links reaches no provider but is a deliberate settings
+    # change, so neither `:integration_write` nor the appearance budget fits.
+    # 60 in half an hour covers rebuilding a whole set of links in one sitting.
+    sync_link_write: [
+      prefix: "sync_link_write",
+      scope: :user,
+      limit: 60,
+      window_ms: 30 * @minute,
+      operation: "sync link write"
+    ],
     # Which of a connection's calendars are used and which block: a local
     # setting, written without a call to the provider, that an organiser sets
     # one calendar at a time while setting a connection up. Kept apart from

@@ -148,8 +148,19 @@ defmodule Tymeslot.Integrations.Calendar.Google.EventMapper do
   """
   @spec uuid_to_google_event_id(String.t()) :: String.t()
   def uuid_to_google_event_id(uid) when is_binary(uid) do
-    if Regex.match?(@instance_id, uid), do: uid, else: to_google_event_id(uid)
+    local = local_part(uid)
+
+    cond do
+      Regex.match?(@instance_id, uid) -> uid
+      # The cached form of an instance can carry Google's `@google.com` suffix,
+      # which the id a write addresses does not; hashing it would address an
+      # event that does not exist.
+      Regex.match?(@instance_id, local) -> local
+      true -> to_google_event_id(uid)
+    end
   end
+
+  defp local_part(uid), do: uid |> String.split("@") |> hd()
 
   defp to_google_event_id(uid) do
     # Strip @domain only for the base32hex fast-path check (Google's own iCalUIDs
@@ -167,8 +178,12 @@ defmodule Tymeslot.Integrations.Calendar.Google.EventMapper do
     else
       # Input is not a valid base32hex ID (e.g. arbitrary string UID) —
       # hash the FULL uid to produce a deterministic, valid Google event ID.
-      :crypto.hash(:sha256, uid)
-      |> Base.encode32(case: :lower, padding: false)
+      #
+      # `hex_encode32/2`, not `encode32/2`: Google event ids require base32hex
+      # (a-v, 0-9), and standard base32's w-z would be refused with a 400.
+      :sha256
+      |> :crypto.hash(uid)
+      |> Base.hex_encode32(case: :lower, padding: false)
       |> String.slice(0, 32)
     end
   end

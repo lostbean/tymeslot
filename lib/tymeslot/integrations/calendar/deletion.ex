@@ -9,6 +9,7 @@ defmodule Tymeslot.Integrations.Calendar.Deletion do
   alias Tymeslot.Integrations.Calendar.Management
   alias Tymeslot.Integrations.Calendar.Outlook.GraphSubscription
   alias Tymeslot.Integrations.Calendar.PrimaryElection
+  alias Tymeslot.Integrations.Calendar.SyncLink.Teardown
   alias Tymeslot.MeetingTypes.MeetingTypeQueries
   alias Tymeslot.Repo
 
@@ -17,6 +18,13 @@ defmodule Tymeslot.Integrations.Calendar.Deletion do
   @doc """
   Delete an integration. If it is the primary one, promote another if available,
   otherwise clear primary.
+
+  Every mirror placeholder either end of the integration's sync links
+  produced is withdrawn from its provider first. The links cascade with the
+  integration, and their mapping rows are the only record of which provider
+  events are placeholders, so a placeholder that cannot be withdrawn aborts
+  the deletion and leaves the integration connected. It runs outside the
+  delete transaction because it makes provider calls.
 
   Returns:
     {:ok, :deleted}
@@ -31,6 +39,7 @@ defmodule Tymeslot.Integrations.Calendar.Deletion do
       when is_integer(user_id) and is_integer(integration_id) do
     with {:ok, integration} <-
            Management.get_calendar_integration(integration_id, user_id),
+         :ok <- Teardown.tear_down_for_integration(integration.id, user_id),
          :ok <- stop_push_notifications(integration),
          {:ok, promoted_result} <- delete_and_reassign(integration) do
       case promoted_result do

@@ -196,6 +196,40 @@ defmodule Tymeslot.CalendarGridTest do
                %{method: :email, minutes_before: 1440}
              ]
     end
+
+    # Storing the mirror row is not the feature; keeping the placeholder off the
+    # organiser's grid is. A placeholder sits on the target calendar beside the
+    # source event it copies, so drawing both shows every meeting twice.
+    test "hides the placeholders Tymeslot wrote, and only those", %{integration: target} do
+      source = insert(:calendar_integration, user: target.user)
+
+      link =
+        insert(:calendar_sync_link,
+          user_id: target.user_id,
+          source_integration_id: source.id,
+          target_integration_id: target.id
+        )
+
+      mirror_for_link(link, target_uid: "tymeslot-mirror-abc")
+
+      for uid <- ["tymeslot-mirror-abc", "an-ordinary-event"] do
+        insert(:provider_calendar_event,
+          calendar_integration: target,
+          uid: uid,
+          start_at: ~U[2026-03-15 10:00:00Z],
+          end_at: ~U[2026-03-15 11:00:00Z]
+        )
+      end
+
+      result =
+        CalendarGrid.list_events_for_range(
+          [target.id],
+          ~U[2026-03-15 00:00:00Z],
+          ~U[2026-03-16 00:00:00Z]
+        )
+
+      assert Enum.map(result, & &1.uid) == ["an-ordinary-event"]
+    end
   end
 
   describe "stale_integrations/1" do

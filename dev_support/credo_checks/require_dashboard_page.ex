@@ -96,6 +96,7 @@ defmodule CredoChecks.RequireDashboardPage do
     "email_preferences_component",
     "payments_settings_component",
     "service_settings_component",
+    "sync_links_settings_component",
     "theme_customization_component",
     "video_settings_component"
   ]

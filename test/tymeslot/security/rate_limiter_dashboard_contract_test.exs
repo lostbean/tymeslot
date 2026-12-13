@@ -21,6 +21,7 @@ defmodule Tymeslot.Security.RateLimiterDashboardContractTest do
       :calendar_refresh,
       :integration_write,
       :integration_appearance,
+      :sync_link_write,
       :meeting_type_write,
       :avatar_upload,
       :embed_domain_update,
@@ -74,6 +75,7 @@ defmodule Tymeslot.Security.RateLimiterDashboardContractTest do
         {11_904, &RateLimiter.check(:calendar_refresh, &1), 10, "calendar_refresh"},
         {11_905, &RateLimiter.check(:integration_write, &1), 30, "integration_write"},
         {11_910, &RateLimiter.check(:integration_appearance, &1), 150, "integration_appearance"},
+        {11_911, &RateLimiter.check(:sync_link_write, &1), 60, "sync_link_write"},
         {11_906, &RateLimiter.check(:meeting_type_write, &1), 60, "meeting_type_write"},
         {11_907, &RateLimiter.check(:avatar_upload, &1), 20, "avatar_upload"},
         {11_908, &RateLimiter.check(:dashboard_cancel, &1), 20, "dashboard_cancel"}

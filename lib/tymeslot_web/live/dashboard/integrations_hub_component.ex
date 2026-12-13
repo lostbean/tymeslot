@@ -1,5 +1,5 @@
 defmodule TymeslotWeb.Dashboard.IntegrationsHubComponent do
-  @moduledoc "Unified integrations dashboard: Calendars, Video, Payments tabs."
+  @moduledoc "Unified integrations dashboard: Calendars, Video, Calendar sync, Payments tabs."
   use TymeslotWeb, :live_component
   use Gettext, backend: TymeslotWeb.Gettext
 
@@ -10,6 +10,7 @@ defmodule TymeslotWeb.Dashboard.IntegrationsHubComponent do
   alias TymeslotWeb.Components.Dashboard.Integrations.Shared.UIComponents
   alias TymeslotWeb.Dashboard.CalendarSettingsComponent
   alias TymeslotWeb.Dashboard.PaymentsSettingsComponent
+  alias TymeslotWeb.Dashboard.SyncLinksSettingsComponent
   alias TymeslotWeb.Dashboard.VideoSettingsComponent
 
   @impl Phoenix.LiveComponent
@@ -59,7 +60,11 @@ defmodule TymeslotWeb.Dashboard.IntegrationsHubComponent do
   defp build_tabs(calendars, videos, attention, payments_allowed?) do
     [
       tab(:calendars, dgettext("dashboard_integrations", "Calendars"), calendars, attention),
-      tab(:video, dgettext("dashboard_integrations", "Video"), videos, attention)
+      tab(:video, dgettext("dashboard_integrations", "Video"), videos, attention),
+      # No count: the badge counts connections, and a sync link is a
+      # relationship between two of them, so a number here would read as a
+      # third kind of connected thing.
+      tab(:sync_links, dgettext("dashboard_integrations", "Calendar sync"), nil, attention)
     ] ++ payments_tab(payments_allowed?, attention)
   end
 
@@ -324,7 +329,9 @@ defmodule TymeslotWeb.Dashboard.IntegrationsHubComponent do
     )
   end
 
-  @tab_params ~w(calendars video payments)
+  # A tab id missing here does not error, it silently renders Calendars, so
+  # every tab `build_tabs/4` adds must be listed too.
+  @tab_params ~w(calendars video payments sync_links)
 
   @doc """
   The `?tab=` values the hub opens a tab for. Any other value opens the
@@ -402,6 +409,14 @@ defmodule TymeslotWeb.Dashboard.IntegrationsHubComponent do
             profile={@profile}
             time_format={@time_format}
             connect_account={@connect_account}
+          />
+
+          <.live_component
+            :if={@active_tab == :sync_links}
+            module={SyncLinksSettingsComponent}
+            id="sync-links-settings"
+            current_user={@current_user}
+            integrations={@calendars}
           />
         </div>
       </.dashboard_page>

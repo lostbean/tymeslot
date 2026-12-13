@@ -521,6 +521,7 @@ msgid "is already taken"
 msgstr "jest już zajęte"
 
 #: lib/tymeslot/integrations/calendar/calendar_appearance_schema.ex
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
 #, elixir-autogen, elixir-format
 msgid "is not a palette colour"
 msgstr "nie jest kolorem z palety"
@@ -1083,3 +1084,23 @@ msgid_plural "That is more people than your account can invite at once: up to %{
 msgstr[0] "To więcej osób, niż to konto może zaprosić naraz: najwyżej %{count} osobę. Zaproś mniej osób."
 msgstr[1] "To więcej osób, niż to konto może zaprosić naraz: najwyżej %{count} osoby. Zaproś mniej osób."
 msgstr[2] "To więcej osób, niż to konto może zaprosić naraz: najwyżej %{count} osób. Zaproś mniej osób."
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "cannot mirror a calendar onto itself"
+msgstr "nie można odzwierciedlić kalendarza w nim samym"
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "has already been linked"
+msgstr "jest już powiązany"
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "is a read-only subscription and cannot receive mirrored events"
+msgstr "jest subskrypcją tylko do odczytu i nie może przyjmować odzwierciedlonych wydarzeń"
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "is needed to title the placeholder"
+msgstr "jest wymagany do nadania tytułu symbolowi zastępczemu"

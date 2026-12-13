@@ -49,7 +49,8 @@ defmodule Tymeslot.Integrations.Calendar.Outlook.CalendarAPI do
           location: String.t() | nil,
           start: map(),
           end: map(),
-          status: String.t() | nil
+          status: String.t() | nil,
+          etag: String.t() | nil
         }
 
   @type api_error :: CalendarAPIBehaviour.api_error()
@@ -586,7 +587,11 @@ defmodule Tymeslot.Integrations.Calendar.Outlook.CalendarAPI do
         is_all_day: event["isAllDay"] || false,
         status: if(event["isCancelled"], do: "cancelled", else: "confirmed"),
         show_as: event["showAs"],
-        response_status: get_in(event, ["responseStatus", "response"])
+        response_status: get_in(event, ["responseStatus", "response"]),
+        # Only this layer sees `@odata.etag`: a write answers the converted
+        # event, so a key not named here is lost before a sync-link mirror can
+        # record it as `target_etag`.
+        etag: event["@odata.etag"]
       }
     end)
   end

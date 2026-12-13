@@ -14,6 +14,8 @@ defmodule Tymeslot.Integrations.Calendar.Google.CalendarAPIBehaviour do
            | :network_error
            # A 4xx the provider answered with a refusal of the request itself.
            | :refused
+           # A 409: the id asked for is taken, by a live event or a tombstone.
+           | :already_exists
            | :malformed_response
            | :timeout
            | :server_error

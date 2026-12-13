@@ -133,6 +133,9 @@ defmodule Tymeslot.Integrations.Calendar.Google.CalendarAPIPaginationTest do
       expect(Tymeslot.HTTPClientMock, :request, fn :get, url, _body, _headers, _opts ->
         assert String.contains?(url, "syncToken=sync_old")
         refute String.contains?(url, "pageToken=")
+        # timeMin/timeMax are rejected outright alongside a syncToken.
+        refute String.contains?(url, "timeMin=")
+        refute String.contains?(url, "timeMax=")
         sync_response([%{"id" => "evt1"}], %{"nextSyncToken" => "sync_new"})
       end)
 
@@ -147,6 +150,10 @@ defmodule Tymeslot.Integrations.Calendar.Google.CalendarAPIPaginationTest do
          %{integration: integration} do
       expect(Tymeslot.HTTPClientMock, :request, 2, fn :get, url, _body, _headers, _opts ->
         if String.contains?(url, "pageToken=page2") do
+          # Google rejects a pageToken presented without the syncToken it
+          # was minted under.
+          assert String.contains?(url, "syncToken=sync_old")
+
           sync_response([%{"id" => "evt3"}, %{"id" => "evt4"}], %{"nextSyncToken" => "sync_final"})
         else
           assert String.contains?(url, "syncToken=sync_old")

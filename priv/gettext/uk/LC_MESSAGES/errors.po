@@ -517,6 +517,7 @@ msgid "is already taken"
 msgstr "уже використовується"
 
 #: lib/tymeslot/integrations/calendar/calendar_appearance_schema.ex
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
 #, elixir-autogen, elixir-format
 msgid "is not a palette colour"
 msgstr "не є кольором із палітри"
@@ -1079,3 +1080,23 @@ msgid_plural "That is more people than your account can invite at once: up to %{
 msgstr[0] "Це більше людей, ніж ваш обліковий запис може запросити за один раз: щонайбільше %{count} особу. Запросіть менше людей."
 msgstr[1] "Це більше людей, ніж ваш обліковий запис може запросити за один раз: щонайбільше %{count} особи. Запросіть менше людей."
 msgstr[2] "Це більше людей, ніж ваш обліковий запис може запросити за один раз: щонайбільше %{count} осіб. Запросіть менше людей."
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "cannot mirror a calendar onto itself"
+msgstr "не може дзеркалити календар сам у себе"
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "has already been linked"
+msgstr "вже пов'язано"
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "is a read-only subscription and cannot receive mirrored events"
+msgstr "це передплата лише для читання, вона не може отримувати дзеркальні події"
+
+#: lib/tymeslot/integrations/calendar/calendar_sync_link_schema.ex
+#, elixir-autogen, elixir-format
+msgid "is needed to title the placeholder"
+msgstr "потрібна, щоб назвати позначку зайнятості"

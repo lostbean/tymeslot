@@ -160,6 +160,10 @@ config :tymeslot,
     {"0 2 * * *", Tymeslot.Workers.RenewWebhookChannelsWorker},
     # Run every 15 min; CalDAV tier-aware filtering decides which integrations sync
     {"*/15 * * * *", Tymeslot.Workers.FallbackSyncSweepWorker},
+    # Run every 30 min, off the :00/:15/:30/:45 slots above so the two
+    # calendar sweeps do not open their fan-outs into the same provider
+    # quota window; re-diffs mirror state for links that are due
+    {"20,50 * * * *", Tymeslot.Workers.SyncLinkReconcileSweepWorker},
     # Every 5 min (the shortest health-check backoff): enqueue due health checks
     {"*/5 * * * *", Tymeslot.Workers.IntegrationHealthSweepWorker},
     # Run daily at 04:00 UTC for cross-domain data retention pruning
@@ -168,6 +172,10 @@ config :tymeslot,
     {"0 */6 * * *", Tymeslot.Workers.DeadChannelAlertWorker},
     # Run daily at 03:30 UTC to prune old/inactive calendar event cache
     {"30 3 * * *", Tymeslot.Workers.CalendarCachePruneWorker},
+    # Run daily at 04:15 UTC, after the cache prune at 03:30, to report
+    # mirror placeholders no mapping row claims — the one state teardown,
+    # the reconcile sweep and loop prevention are all blind to
+    {"15 4 * * *", Tymeslot.Workers.MirrorOrphanScanWorker},
     # Archive the one-off events whose sessions are over
     {"20 4 * * *", Tymeslot.Workers.OneOffEventArchiveWorker},
     # Run daily at 05:30 UTC to flag Zoom grants missing a scope Tymeslot needs

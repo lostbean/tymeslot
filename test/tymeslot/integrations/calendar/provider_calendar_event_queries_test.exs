@@ -4,7 +4,9 @@ defmodule Tymeslot.Integrations.Calendar.CalendarEventCacheQueriesTest do
   @moduletag :database
   @moduletag :queries
 
+  alias Tymeslot.Integrations.Calendar.CalendarEvent
   alias Tymeslot.Integrations.Calendar.ProviderCalendarEventQueries
+  alias Tymeslot.Integrations.Calendar.ProviderCalendarEventSchema
 
   describe "list_for_range/3" do
     test "returns empty list for empty integration_ids" do
@@ -427,6 +429,42 @@ defmodule Tymeslot.Integrations.Calendar.CalendarEventCacheQueriesTest do
 
       assert {:error, :not_found} =
                ProviderCalendarEventQueries.get_by_identifiers(nil, ["ical-uid"])
+    end
+  end
+
+  describe "upsert_batch/1 and provider_updated_at" do
+    # Every consumer of `provider_updated_at` reads it back off the cache, so
+    # the column has to survive `from_calendar_event/1` and the insert, and a
+    # later sync has to move it, which only holds while it stays in the
+    # conflict target's replace fields.
+    test "stores provider_updated_at and replaces it on a later upsert" do
+      integration = insert(:calendar_integration, user: insert(:user))
+
+      upsert = fn updated_at ->
+        event =
+          CalendarEvent.new!(%{
+            uid: "round-trip@google.com",
+            calendar_integration_id: integration.id,
+            provider: :google,
+            provider_calendar_id: "primary",
+            provider_event_id: "round-trip",
+            all_day: false,
+            start_at: ~U[2026-08-17 09:00:00Z],
+            end_at: ~U[2026-08-17 09:30:00Z],
+            synced_at: DateTime.utc_now(:microsecond),
+            provider_updated_at: updated_at
+          })
+
+        assert {:ok, 1} =
+                 ProviderCalendarEventQueries.upsert_batch([
+                   ProviderCalendarEventSchema.from_calendar_event(event)
+                 ])
+
+        Repo.get_by!(ProviderCalendarEventSchema, uid: event.uid).provider_updated_at
+      end
+
+      assert upsert.(~U[2026-08-17 14:32:11.123000Z]) == ~U[2026-08-17 14:32:11.123000Z]
+      assert upsert.(~U[2026-08-18 08:00:00.000000Z]) == ~U[2026-08-18 08:00:00.000000Z]
     end
   end
 end
